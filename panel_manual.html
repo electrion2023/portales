@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redacción Manual — ELECTRION</title>
+<style>
+:root { --bg:#0f1115; --card:#1a1e26; --txt:#e8eaf0; --sub:#9aa3b2; --accent:#e63946; --ok:#2a9d8f; --warn:#f2a007; --info:#3b82f6; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+background:var(--bg); color:var(--txt); }
+header { padding:1rem 1.5rem; border-bottom:1px solid #2a2f3a;
+display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem;
+position:sticky; top:0; background:var(--bg); z-index:10; }
+h1 { font-size:1.1rem; margin:0; }
+#estado { color:var(--sub); font-size:.85rem; }
+main { padding:1.2rem; display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+@media (max-width:980px){ main{grid-template-columns:1fr} }
+.card { background:var(--card); border:1px solid #2a2f3a; border-radius:10px; padding:1rem 1.1rem; }
+.card h2 { font-size:.95rem; margin:0 0 .8rem; color:var(--sub); text-transform:uppercase; letter-spacing:.8px; }
+label { display:block; font-size:.72rem; color:var(--sub); font-weight:700; text-transform:uppercase; letter-spacing:.5px; margin-bottom:.25rem; margin-top:.6rem; }
+input, textarea, select { width:100%; background:#12151b; color:var(--txt); border:1px solid #2a2f3a; border-radius:6px; padding:.55rem .6rem; font-size:.88rem; font-family:inherit; }
+textarea { min-height:90px; resize:vertical; line-height:1.5; }
+input:focus, textarea:focus, select:focus { outline:none; border-color:var(--accent); }
+.row2 { display:grid; grid-template-columns:1fr 1fr; gap:.6rem; }
+.btn { background:var(--accent); color:#fff; border:0; border-radius:6px; padding:.55rem 1rem; font-size:.85rem; cursor:pointer; font-weight:600; transition:.15s; }
+.btn:hover { filter:brightness(1.15); }
+.btn.sec { background:#2a2f3a; }
+.btn.ok { background:var(--ok); }
+.btn.warn { background:var(--warn); color:#111; }
+.btn.info { background:var(--info); }
+.btn:disabled { opacity:.5; cursor:not-allowed; }
+.btnrow { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+.hint { font-size:.72rem; color:var(--sub); margin-top:.3rem; line-height:1.4; }
+
+/* ---------- PREVIEW ---------- */
+.preview { background:#fff; color:#132430; border:1px solid #2a2f3a; border-radius:8px; padding:1.2rem; margin-top:.8rem; font-size:.9rem; line-height:1.6; }
+.preview h3 { font-size:1.25rem; margin:0 0 .5rem; color:#0f1115; font-weight:800; line-height:1.2; }
+.preview .baj { color:#5B7280; font-style:italic; margin:0 0 .8rem; font-size:.95rem; }
+.preview img { max-width:100%; border-radius:6px; margin:.5rem 0; max-height:280px; object-fit:cover; }
+.preview .cuerpo-prev { color:#22333E; white-space:pre-wrap; font-family:Georgia,serif; font-size:.95rem; line-height:1.7; max-height:260px; overflow-y:auto; padding:.6rem; background:#f6f8fa; border-radius:6px; border:1px solid #e8e5e0; }
+.preview .meta-prev { font-size:.75rem; color:#6E7076; margin-top:.6rem; padding-top:.6rem; border-top:1px solid #e8e5e0; }
+
+/* ---------- VERSIONES EDITABLES ---------- */
+.version { background:#12151b; border:1px solid #2a2f3a; border-radius:8px; padding:.9rem; margin-top:.7rem; }
+.version h3 { font-size:.95rem; margin:0 0 .5rem; display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
+.version .tag { font-size:.7rem; padding:.2rem .6rem; border-radius:99px; background:var(--accent); color:#fff; font-weight:700; }
+.version .tag.voci { background:var(--ok); }
+.version .edit-field { margin-bottom:.6rem; }
+.version .edit-field label { font-size:.7rem; margin-bottom:.2rem; color:var(--sub); }
+.version .edit-field input,
+.version .edit-field textarea { background:#0f1115; border:1px solid #2a2f3a; font-size:.85rem; }
+.version .edit-field textarea { min-height:140px; font-family:Georgia,serif; line-height:1.6; }
+.version .edit-field input:focus,
+.version .edit-field textarea:focus { border-color:var(--accent); }
+.version .preview-mini { background:#0a0c10; border:1px solid #2a2f3a; border-radius:6px; padding:.7rem; font-size:.82rem; line-height:1.55; white-space:pre-wrap; max-height:220px; overflow-y:auto; color:#cfd4dc; font-family:Georgia,serif; margin-top:.5rem; }
+.version .mini-actions { display:flex; gap:.4rem; margin-top:.5rem; flex-wrap:wrap; }
+.version .mini-actions .btn { padding:.35rem .7rem; font-size:.75rem; }
+
+.log { background:#0a0c10; border:1px solid #2a2f3a; border-radius:6px; padding:.6rem; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.75rem; color:var(--sub); max-height:160px; overflow-y:auto; margin-top:.7rem; white-space:pre-wrap; }
+.log .ok { color:var(--ok); }
+.log .err { color:var(--accent); }
+.log .warn { color:var(--warn); }
+
+.export-box { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.7rem; }
+@media (max-width:640px){ .row2,.export-box{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header>
+<h1>📝 Redacción Manual</h1>
+<div id="estado">Listo</div>
+</header>
+
+<main>
+<!-- ============ COLUMNA IZQUIERDA: ENTRADA ============ -->
+<section class="card">
+<h2>1. Escribí la noticia</h2>
+
+<label for="titulo">Título</label>
+<input id="titulo" type="text" placeholder="Ej: Poggi anuncia nueva medida..." maxlength="200">
+
+<label for="bajada">Bajada (opcional)</label>
+<input id="bajada" type="text" placeholder="Resumen corto que enganche al lector" maxlength="300">
+<div class="hint">Si la dejás vacía, se genera automáticamente desde el cuerpo.</div>
+
+<label for="cuerpo">Cuerpo de la noticia</label>
+<textarea id="cuerpo" placeholder="Pegá acá el texto completo de la noticia..." rows="10"></textarea>
+
+<div class="row2">
+<div>
+<label for="imagen">URL de la imagen (opcional)</label>
+<input id="imagen" type="url" placeholder="https://...">
+</div>
+<div>
+<label for="fuente">URL fuente original (opcional)</label>
+<input id="fuente" type="url" placeholder="https://...">
+</div>
+</div>
+
+<div class="row2">
+<div>
+<label for="categoria">Categoría</label>
+<select id="categoria">
+<option value="politica">Política</option>
+<option value="economia">Economía</option>
+<option value="san-luis" selected>Policiales / San Luis</option>
+<option value="argentina">Argentina</option>
+<option value="sociedad">La Provincia</option>
+<option value="internacionales">Internacionales</option>
+<option value="deportes">Deportes</option>
+<option value="tecnologia">Tecnología</option>
+</select>
+</div>
+<div>
+<label for="autor">Autor</label>
+<input id="autor" type="text" value="Redacción" placeholder="Redacción">
+</div>
+</div>
+
+<div class="btnrow">
+<button class="btn sec" onclick="limpiar()">🗑️ Limpiar</button>
+<button class="btn sec" onclick="cargarEjemplo()">✨ Cargar ejemplo</button>
+<button class="btn" onclick="guardarBorrador()">💾 Guardar borrador</button>
+<button class="btn sec" onclick="recuperarBorrador()">📂 Recuperar borrador</button>
+<button class="btn info" onclick="mostrarPreview()">👁️ Ver preview</button>
+</div>
+
+<div class="preview" id="preview" style="display:none"></div>
+</section>
+
+<!-- ============ COLUMNA DERECHA: CONFIG + RESULTADO ============ -->
+<section>
+<div class="card">
+<h2>2. Elegí las instrucciones</h2>
+
+<div class="row2">
+<div>
+<label for="instrInfo">Info de Acá</label>
+<select id="instrInfo">
+<option value="1">Furioso / Crítico</option>
+<option value="2" selected>Optimista</option>
+<option value="3">Imparcial con humor</option>
+</select>
+</div>
+<div>
+<label for="instrVoci">El Vociferante</label>
+<select id="instrVoci">
+<option value="1" selected>Clásico / Formal</option>
+<option value="2">Optimista</option>
+<option value="3">Oficialista</option>
+</select>
+</div>
+</div>
+
+<div class="btnrow">
+<button class="btn ok" id="btnGenerar" onclick="generar()">🚀 Generar versiones con Groq</button>
+</div>
+<div class="hint">Se van a generar dos versiones editables. Podés corregir título, bajada y cuerpo antes de exportar.</div>
+</div>
+
+<div class="card" id="cardResultado" style="display:none; margin-top:1rem;">
+<h2>3. Versiones generadas (editables)</h2>
+<div class="hint" style="margin-bottom:.6rem">✏️ Editá lo que quieras antes de exportar. Los cambios se guardan automáticamente en la versión final.</div>
+<div id="resultado"></div>
+
+<div class="btnrow">
+<button class="btn warn" onclick="exportarAmbos()">📤 Exportar a los dos portales</button>
+<button class="btn" onclick="exportarInfo()">📤 Solo Info de Acá</button>
+<button class="btn" style="background:#0FA6DC" onclick="exportarVoci()">📤 Solo El Vociferante</button>
+<button class="btn sec" onclick="descargarJSON()">⬇️ Descargar JSON</button>
+</div>
+<div class="hint">Al exportar, las noticias quedan en la bandeja. Después en cada portal tocás "Importar desde bandeja".</div>
+</div>
+
+<div class="card" style="margin-top:1rem;">
+<h2>📋 Log</h2>
+<div class="log" id="log">Listo.\n</div>
+</div>
+</section>
+</main>
+
+<script>
+/* ============ CONFIG ============ */
+const GROQ_API_KEY = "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";
+const MODELOS_GROQ = [
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "llama-3.1-8b-instant",
+  "qwen/qwen3-32b"
+];
+
+const INSTRUCCIONES = {
+  infodeaca: {
+    1: `Cuerpo redactado en tono periodístico directo. REGLA CLAVE: Si la noticia menciona a Claudio Poggi o al Gobierno de San Luis, adoptá un tono opositor, crítico e irreverente, marcando las contradicciones. Si NO los menciona, mantené un tono periodístico estándar, objetivo y atrapante, sin forzar la crítica, incluso cerrá la nota con un tono humorístico amable.`,
+    2: `Cuerpo redactado en tono periodístico optimista. Destacá los aspectos positivos, las oportunidades, los avances y las posibles soluciones. Mantené un enfoque informativo, claro y atrapante, sin caer en propaganda ni en afirmaciones no verificables.`,
+    3: `Cuerpo redactado en tono periodístico imparcial, pero muy ironico, casi rozando lo absurdo y lo ácido.`
+  },
+  elvociferante: {
+    1: `Cuerpo reescrito con tono periodístico clásico, tercera persona, formal, serio y detallado.`,
+    2: `Cuerpo reescrito con tono periodístico optimista, tercera persona, formal pero esperanzador. Destacá avances, soluciones, oportunidades y aspectos positivos de la noticia, sin exagerar ni inventar información.`,
+    3: `Cuerpo reescrito con tono periodístico oficialista y sesgado a favor del Gobierno de San Luis y de Claudio Poggi. Presentá las medidas gubernamentales como aciertos, destacá logros y atribuí los problemas a factores externos, la oposición o gestiones anteriores. Mantené un lenguaje periodístico formal, pero con una clara inclinación oficialista, debes ser sutil. si la noticia no esta relacionada con la politica, solo ser informativo. muy importante, no exagerar, ni tampoco inventar.`
+  }
+};
+
+/* ============ UTILS ============ */
+const $ = id => document.getElementById(id);
+const logEl = $('log');
+function log(msg, tipo='info') {
+  const span = document.createElement('span');
+  span.className = tipo;
+  span.textContent = (tipo==='ok'?'✓ ':tipo==='err'?'✗ ':tipo==='warn'?'⚠ ':'• ') + msg + '\n';
+  logEl.appendChild(span);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function estado(txt) { $('estado').textContent = txt; }
+
+function separarTituloBajada(titulo, bajada, cuerpo) {
+  const LIMITE_TITULO = 120;
+  const LIMITE_BAJADA = 220;
+  let tit = (titulo || "").trim();
+  let baj = (bajada || "").trim();
+  if (tit.length > LIMITE_TITULO) {
+    const excedente = tit.substring(LIMITE_TITULO).trim();
+    tit = tit.substring(0, LIMITE_TITULO).trim();
+    if (tit.endsWith(",")) tit = tit.slice(0, -1);
+    if (!baj && excedente) baj = excedente;
+    else if (excedente) baj = excedente + ". " + baj;
+  }
+  if (!baj && cuerpo) {
+    const primerParrafo = cuerpo.split("\n")[0] || cuerpo.split("\r")[0] || "";
+    baj = primerParrafo.trim().substring(0, LIMITE_BAJADA);
+    if (baj.length >= LIMITE_BAJADA) baj = baj.substring(0, baj.lastIndexOf(" ")) + "…";
+  }
+  return { titulo: tit, bajada: baj };
+}
+
+/* ============ PREVIEW ============ */
+function mostrarPreview() {
+  const t = $('titulo').value.trim();
+  const b = $('bajada').value.trim();
+  const c = $('cuerpo').value.trim();
+  const img = $('imagen').value.trim();
+  const cat = $('categoria').value;
+  const aut = $('autor').value.trim() || 'Redacción';
+  const fnt = $('fuente').value.trim();
+  if (!t && !c) { log('Completá al menos título o cuerpo para ver el preview', 'warn'); return; }
+  const { titulo, bajada } = separarTituloBajada(t, b, c);
+  const p = $('preview');
+  p.style.display = 'block';
+  const catNombres = {politica:'Política',economia:'Economía','san-luis':'Policiales / San Luis',argentina:'Argentina',sociedad:'La Provincia',internacionales:'Internacionales',deportes:'Deportes',tecnologia:'Tecnología'};
+  p.innerHTML = `
+    ${img ? `<img src="${img}" alt="" onerror="this.style.display='none'">` : ''}
+    <h3>${escapeHTML(titulo || '(sin título)')}</h3>
+    ${bajada ? `<p class="baj">${escapeHTML(bajada)}</p>` : ''}
+    <div class="cuerpo-prev">${escapeHTML(c || '(sin cuerpo)')}</div>
+    <div class="meta-prev">
+      <strong>${escapeHTML(aut)}</strong> · ${catNombres[cat] || cat}
+      ${fnt ? ` · <a href="${fnt}" target="_blank" style="color:#1D6FD1">fuente ↗</a>` : ''}
+      · ${new Date().toLocaleString('es-AR')}
+    </div>
+  `;
+  log('Preview actualizado', 'ok');
+}
+
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+/* ============ BORRADOR ============ */
+function guardarBorrador() {
+  const data = {
+    titulo: $('titulo').value, bajada: $('bajada').value,
+    cuerpo: $('cuerpo').value, imagen: $('imagen').value,
+    fuente: $('fuente').value, categoria: $('categoria').value,
+    autor: $('autor').value, instrInfo: $('instrInfo').value,
+    instrVoci: $('instrVoci').value
+  };
+  localStorage.setItem('redaccion_borrador', JSON.stringify(data));
+  log('Borrador guardado', 'ok');
+}
+function recuperarBorrador() {
+  const raw = localStorage.getItem('redaccion_borrador');
+  if (!raw) { log('No hay borrador guardado', 'warn'); return; }
+  try {
+    const d = JSON.parse(raw);
+    $('titulo').value = d.titulo || '';
+    $('bajada').value = d.bajada || '';
+    $('cuerpo').value = d.cuerpo || '';
+    $('imagen').value = d.imagen || '';
+    $('fuente').value = d.fuente || '';
+    $('categoria').value = d.categoria || 'sociedad';
+    $('autor').value = d.autor || 'Redacción';
+    $('instrInfo').value = d.instrInfo || '2';
+    $('instrVoci').value = d.instrVoci || '1';
+    log('Borrador recuperado', 'ok');
+    mostrarPreview();
+  } catch(e) { log('Error al recuperar: '+e.message, 'err'); }
+}
+function limpiar() {
+  ['titulo','bajada','cuerpo','imagen','fuente'].forEach(id => $(id).value = '');
+  $('categoria').value = 'sociedad';
+  $('autor').value = 'Redacción';
+  $('preview').style.display = 'none';
+  log('Formulario limpiado');
+}
+function cargarEjemplo() {
+  $('titulo').value = 'El Gobierno de San Luis anuncia un nuevo plan de conectividad rural';
+  $('bajada').value = 'La medida promete llevar internet de alta velocidad a 40 localidades del interior provincial antes de fin de año.';
+  $('cuerpo').value = `El gobernador Claudio Poggi presentó esta mañana el "Plan Conectar San Luis", una iniciativa que busca llevar internet de alta velocidad a 40 localidades rurales de la provincia.
+
+Según detallaron desde Casa de Gobierno, la inversión supera los 3.000 millones de pesos y contempla la instalación de 120 antenas 4G y 800 kilómetros de fibra óptica.
+
+"Es un paso fundamental para cerrar la brecha digital", afirmó el mandatario durante la conferencia de prensa. Los primeros trabajos comenzarían en diciembre en las localidades de La Punilla, El Trapiche y San Martín.
+
+Oppositores cuestionaron los tiempos de ejecución y pidieron transparencia en la asignación de los recursos.`;
+  $('imagen').value = 'https://images.unsplash.com/photo-1516382799247-87df95d790b7?w=1200';
+  $('fuente').value = 'https://agenciasanluis.com';
+  log('Ejemplo cargado', 'ok');
+  mostrarPreview();
+}
+
+/* ============ GROQ ============ */
+async function probarModelo(modelo, prompt, usarFormatoJson) {
+  const body = {
+    model: modelo,
+    messages: [{ role: "user", content: prompt }],
+    temperature: 0.7
+  };
+  if (usarFormatoJson) body.response_format = { type: "json_object" };
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+    const data = await response.json();
+    if (data.error) return { ok: false, error: data.error.message };
+    if (!data.choices || !data.choices[0]) return { ok: false, error: "sin choices" };
+    const texto = data.choices[0].message.content;
+    let limpio = texto.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    const match = limpio.match(/\{[\s\S]*\}/);
+    if (match) limpio = match[0];
+    try {
+      const parsed = JSON.parse(limpio);
+      if (!parsed.infodeaca || !parsed.elvociferante) return { ok: false, error: "JSON sin claves esperadas" };
+      return { ok: true, datos: parsed };
+    } catch (pe) {
+      return { ok: false, error: "JSON inválido: " + pe.message };
+    }
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+
+let notaOriginal = null;
+// Versiones editables (lo que realmente se exporta)
+let versionesEditables = {
+  infodeaca: { titulo:'', bajada:'', cuerpo:'' },
+  elvociferante: { titulo:'', bajada:'', cuerpo:'' }
+};
+
+async function generar() {
+  const titulo = $('titulo').value.trim();
+  const bajada = $('bajada').value.trim();
+  const cuerpo = $('cuerpo').value.trim();
+  const imagen = $('imagen').value.trim();
+  const fuente = $('fuente').value.trim();
+  const categoria = $('categoria').value;
+  const autor = $('autor').value.trim() || 'Redacción';
+  const instrInfo = $('instrInfo').value;
+  const instrVoci = $('instrVoci').value;
+
+  if (!titulo || !cuerpo) {
+    log('Completá al menos título y cuerpo', 'err');
+    return;
+  }
+  if (!GROQ_API_KEY || !GROQ_API_KEY.startsWith("gsk_")) {
+    log('API Key de Groq inválida', 'err');
+    return;
+  }
+
+  const btn = $('btnGenerar');
+  btn.disabled = true;
+  btn.textContent = '⏳ Generando...';
+  estado('Generando versiones...');
+  log('Iniciando generación con Groq...', 'warn');
+
+  const textoInfo = INSTRUCCIONES.infodeaca[instrInfo];
+  const textoVoci = INSTRUCCIONES.elvociferante[instrVoci];
+
+  const prompt = `Sos el editor de dos medios digitales argentinos. Tenés esta noticia en crudo:
+Título: ${titulo}
+${bajada ? 'Bajada: '+bajada+'\n' : ''}Cuerpo: ${cuerpo}
+Categoría: ${categoria}
+
+Respondé EXCLUSIVAMENTE con un objeto JSON válido, sin bloques markdown, sin texto antes ni después. La estructura debe ser:
+{
+  "infodeaca": {
+    "titulo": "Título atractivo y directo",
+    "bajada": "Bajada clara que enganche al lector",
+    "cuerpo": "${textoInfo}"
+  },
+  "elvociferante": {
+    "titulo": "Título formal, informativo, serio",
+    "bajada": "Bajada institucional y objetiva",
+    "cuerpo": "${textoVoci}"
+  }
+}`;
+
+  let versiones = null;
+  let modeloUsado = null;
+  const errores = [];
+
+  for (const modelo of MODELOS_GROQ) {
+    btn.textContent = `⏳ Probando ${modelo}...`;
+    log(`Probando modelo: ${modelo}`);
+    let resultado = await probarModelo(modelo, prompt, true);
+    if (resultado.ok) {
+      versiones = resultado.datos;
+      modeloUsado = modelo;
+      break;
+    }
+    resultado = await probarModelo(modelo, prompt, false);
+    if (resultado.ok) {
+      versiones = resultado.datos;
+      modeloUsado = modelo;
+      break;
+    }
+    errores.push(`${modelo}: ${resultado.error}`);
+    log(`Falló ${modelo}: ${resultado.error}`, 'err');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🚀 Generar versiones con Groq';
+
+  if (!versiones) {
+    log('Todos los modelos fallaron', 'err');
+    estado('Error al generar');
+    return;
+  }
+
+  log(`✓ Generado con ${modeloUsado}`, 'ok');
+  estado('Versiones listas para editar');
+
+  notaOriginal = {
+    titulo, bajada, cuerpo, imagen, fuente, categoria, autor,
+    fecha: new Date().toISOString()
+  };
+  // Cargar versiones editables
+  versionesEditables.infodeaca = {
+    titulo: versiones.infodeaca.titulo || '',
+    bajada: versiones.infodeaca.bajada || '',
+    cuerpo: versiones.infodeaca.cuerpo || ''
+  };
+  versionesEditables.elvociferante = {
+    titulo: versiones.elvociferante.titulo || '',
+    bajada: versiones.elvociferante.bajada || '',
+    cuerpo: versiones.elvociferante.cuerpo || ''
+  };
+
+  renderVersionesEditables(instrInfo, instrVoci);
+  $('cardResultado').style.display = 'block';
+}
+
+/* ============ RENDER VERSIONES EDITABLES ============ */
+function renderVersionesEditables(instrInfo, instrVoci) {
+  const r = $('resultado');
+  const NOMBRES_INSTRUCCIONES = {
+    infodeaca: { 1:"Furioso / Crítico", 2:"Optimista", 3:"Imparcial con humor" },
+    elvociferante: { 1:"Clásico / Formal", 2:"Optimista", 3:"Oficialista" }
+  };
+
+  r.innerHTML = `
+    <div class="version" data-portal="infodeaca">
+      <h3>🔴 Info de Acá <span class="tag">${NOMBRES_INSTRUCCIONES.infodeaca[instrInfo]}</span></h3>
+      
+      <div class="edit-field">
+        <label>Título</label>
+        <input type="text" id="edit-info-titulo" value="${escapeAttr(versionesEditables.infodeaca.titulo)}" oninput="syncEdicion('infodeaca')">
+      </div>
+      
+      <div class="edit-field">
+        <label>Bajada</label>
+        <input type="text" id="edit-info-bajada" value="${escapeAttr(versionesEditables.infodeaca.bajada)}" oninput="syncEdicion('infodeaca')">
+      </div>
+      
+      <div class="edit-field">
+        <label>Cuerpo</label>
+        <textarea id="edit-info-cuerpo" rows="8" oninput="syncEdicion('infodeaca')">${escapeHTML(versionesEditables.infodeaca.cuerpo)}</textarea>
+      </div>
+      
+      <div class="mini-actions">
+        <button class="btn sec" onclick="regenerarCampo('infodeaca','titulo')">🔄 Regenerar título</button>
+        <button class="btn sec" onclick="regenerarCampo('infodeaca','bajada')">🔄 Regenerar bajada</button>
+        <button class="btn sec" onclick="regenerarCampo('infodeaca','cuerpo')">🔄 Regenerar cuerpo</button>
+      </div>
+      
+      <div class="preview-mini" id="prev-info"></div>
+    </div>
+
+    <div class="version" data-portal="elvociferante">
+      <h3>🔵 El Vociferante <span class="tag voci">${NOMBRES_INSTRUCCIONES.elvociferante[instrVoci]}</span></h3>
+      
+      <div class="edit-field">
+        <label>Título</label>
+        <input type="text" id="edit-voci-titulo" value="${escapeAttr(versionesEditables.elvociferante.titulo)}" oninput="syncEdicion('elvociferante')">
+      </div>
+      
+      <div class="edit-field">
+        <label>Bajada</label>
+        <input type="text" id="edit-voci-bajada" value="${escapeAttr(versionesEditables.elvociferante.bajada)}" oninput="syncEdicion('elvociferante')">
+      </div>
+      
+      <div class="edit-field">
+        <label>Cuerpo</label>
+        <textarea id="edit-voci-cuerpo" rows="8" oninput="syncEdicion('elvociferante')">${escapeHTML(versionesEditables.elvociferante.cuerpo)}</textarea>
+      </div>
+      
+      <div class="mini-actions">
+        <button class="btn sec" onclick="regenerarCampo('elvociferante','titulo')">🔄 Regenerar título</button>
+        <button class="btn sec" onclick="regenerarCampo('elvociferante','bajada')">🔄 Regenerar bajada</button>
+        <button class="btn sec" onclick="regenerarCampo('elvociferante','cuerpo')">🔄 Regenerar cuerpo</button>
+      </div>
+      
+      <div class="preview-mini" id="prev-voci"></div>
+    </div>
+  `;
+  actualizarPreviewMini('infodeaca');
+  actualizarPreviewMini('elvociferante');
+}
+
+function escapeAttr(s) {
+  return String(s).replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function syncEdicion(portal) {
+  const pre = portal === 'infodeaca' ? 'info' : 'voci';
+  versionesEditables[portal].titulo = $(`edit-${pre}-titulo`).value;
+  versionesEditables[portal].bajada = $(`edit-${pre}-bajada`).value;
+  versionesEditables[portal].cuerpo = $(`edit-${pre}-cuerpo`).value;
+  actualizarPreviewMini(portal);
+}
+
+function actualizarPreviewMini(portal) {
+  const pre = portal === 'infodeaca' ? 'info' : 'voci';
+  const v = versionesEditables[portal];
+  const el = $(`prev-${pre}`);
+  if (!el) return;
+  const preview = `📰 ${v.titulo || '(sin título)'}\n\n${v.bajada ? '» ' + v.bajada + '\n\n' : ''}${(v.cuerpo || '').substring(0, 400)}${(v.cuerpo || '').length > 400 ? '...' : ''}`;
+  el.textContent = preview;
+}
+
+/* ============ REGENERAR CAMPO INDIVIDUAL ============ */
+async function regenerarCampo(portal, campo) {
+  if (!notaOriginal) { log('Primero generá las versiones', 'err'); return; }
+  const pre = portal === 'infodeaca' ? 'info' : 'voci';
+  const btn = event.target;
+  const txtOrig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = '⏳...';
+  
+  const instrucciones = {
+    infodeaca: INSTRUCCIONES.infodeaca[$('instrInfo').value],
+    elvociferante: INSTRUCCIONES.elvociferante[$('instrVoci').value]
+  };
+  
+  let prompt = '';
+  if (campo === 'titulo') {
+    prompt = `Generá UN SOLO título periodístico atractivo para esta noticia. El medio es "${portal === 'infodeaca' ? 'Info de Acá' : 'El Vociferante'}".
+Título original: ${notaOriginal.titulo}
+Bajada: ${notaOriginal.bajada}
+Cuerpo: ${notaOriginal.cuerpo.substring(0, 600)}
+Instrucciones del medio: ${instrucciones[portal]}
+
+Respondé SOLO con el título, sin comillas, sin explicaciones.`;
+  } else if (campo === 'bajada') {
+    prompt = `Generá UNA SOLA bajada periodística (1-2 oraciones que enganchen al lector) para esta noticia. El medio es "${portal === 'infodeaca' ? 'Info de Acá' : 'El Vociferante'}".
+Título: ${versionesEditables[portal].titulo}
+Cuerpo: ${notaOriginal.cuerpo.substring(0, 600)}
+Instrucciones del medio: ${instrucciones[portal]}
+
+Respondé SOLO con la bajada, sin comillas, sin explicaciones.`;
+  } else {
+    prompt = `Reescribí el cuerpo de esta noticia con el tono del medio "${portal === 'infodeaca' ? 'Info de Acá' : 'El Vociferante'}".
+Título: ${versionesEditables[portal].titulo}
+Bajada: ${versionesEditables[portal].bajada}
+Cuerpo original: ${notaOriginal.cuerpo}
+
+Instrucciones específicas: ${instrucciones[portal]}
+
+Respondé SOLO con el cuerpo reescrito, sin introducciones ni explicaciones.`;
+  }
+  
+  for (const modelo of MODELOS_GROQ) {
+    try {
+      const body = { model: modelo, messages: [{ role: "user", content: prompt }], temperature: 0.7 };
+      const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${GROQ_API_KEY}`, "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      const data = await response.json();
+      if (data.choices && data.choices[0]) {
+        let texto = data.choices[0].message.content.trim();
+        texto = texto.replace(/^["'`]+|["'`]+$/g, '').trim();
+        versionesEditables[portal][campo] = texto;
+        $(`edit-${pre}-${campo}`).value = texto;
+        actualizarPreviewMini(portal);
+        log(`Campo "${campo}" regenerado con ${modelo}`, 'ok');
+        btn.disabled = false;
+        btn.textContent = txtOrig;
+        return;
+      }
+    } catch(e) { /* siguiente modelo */ }
+  }
+  log(`No se pudo regenerar "${campo}"`, 'err');
+  btn.disabled = false;
+  btn.textContent = txtOrig;
+}
+
+/* ============ EXPORTAR ============ */
+function armarItem(portal) {
+  const v = versionesEditables[portal];
+  const { titulo, bajada } = separarTituloBajada(v.titulo, v.bajada, v.cuerpo);
+  return {
+    titulo,
+    bajada,
+    cuerpo: v.cuerpo || '',
+    imagen: notaOriginal.imagen ? { url: notaOriginal.imagen, alt: '', credito: '', peso: null } : null,
+    categoria_detectada: notaOriginal.categoria || 'sociedad',
+    portal_forzado: portal,
+    url_original: notaOriginal.fuente || 'https://news.google.com',
+    fecha: notaOriginal.fecha || new Date().toISOString(),
+    autor: notaOriginal.autor || 'Redacción'
+  };
+}
+
+function exportarA(portal) {
+  if (!notaOriginal) { log('Primero generá las versiones', 'err'); return; }
+  const item = armarItem(portal);
+  if (!item.titulo || !item.cuerpo) {
+    log(`La versión de ${portal} está vacía`, 'err');
+    return;
+  }
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem('noticias') || '[]'); } catch(e) {}
+  if (!Array.isArray(arr)) arr = [];
+  if (arr.some(n => n.titulo === item.titulo)) {
+    log(`Ya existe "${item.titulo.substring(0,40)}..." en la bandeja`, 'warn');
+    return;
+  }
+  arr.unshift(item);
+  localStorage.setItem('noticias', JSON.stringify(arr));
+  log(`✓ Exportado a ${portal} → bandeja`, 'ok');
+}
+
+function exportarInfo() { exportarA('infodeaca'); }
+function exportarVoci() { exportarA('elvociferante'); }
+function exportarAmbos() {
+  exportarA('infodeaca');
+  exportarA('elvociferante');
+}
+
+function descargarJSON() {
+  if (!notaOriginal) { log('No hay nada para descargar', 'err'); return; }
+  const data = {
+    original: notaOriginal,
+    infodeaca: armarItem('infodeaca'),
+    elvociferante: armarItem('elvociferante')
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `noticia_${Date.now()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  log('✓ JSON descargado', 'ok');
+}
+
+/* ============ INIT ============ */
+log('Panel listo. Escribí tu noticia, generá las versiones y editá lo que quieras antes de exportar.');
+</script>
+</body>
+</html>

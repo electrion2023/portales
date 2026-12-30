@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noticias — Mesa de Redacción</title>
+<style>
+:root { --bg:#0f1115; --card:#1a1e26; --txt:#e8eaf0; --sub:#9aa3b2; --accent:#e63946; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+background:var(--bg); color:var(--txt); }
+header { padding:1rem 1.5rem; border-bottom:1px solid #2a2f3a;
+display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem; }
+h1 { font-size:1.1rem; margin:0; }
+#estado { color:var(--sub); font-size:.85rem; }
+
+/* ===== FILTROS DE IMAGEN ===== */
+.filtros {
+  max-width:900px; margin:0 auto; padding:.9rem 1rem .3rem;
+  display:flex; gap:.5rem; flex-wrap:wrap; align-items:center;
+}
+.filtros-label {
+  font-size:.75rem; color:var(--sub); font-weight:700;
+  text-transform:uppercase; letter-spacing:.8px; margin-right:.3rem;
+}
+.fchip {
+  background:var(--card); border:1px solid #2a2f3a; color:var(--txt);
+  border-radius:999px; padding:.45rem .95rem; font-size:.8rem; font-weight:600;
+  cursor:pointer; transition:.18s; display:inline-flex; align-items:center; gap:.45rem;
+  font-family:inherit;
+}
+.fchip:hover { border-color:var(--accent); color:var(--accent); }
+.fchip.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+.fchip .n {
+  background:rgba(255,255,255,.15); border-radius:99px;
+  padding:.1rem .5rem; font-size:.7rem; font-weight:700; min-width:20px; text-align:center;
+}
+.fchip.on .n { background:rgba(255,255,255,.28); }
+.fchip .ico { font-size:.9rem; line-height:1; }
+
+main { max-width:900px; margin:0 auto; padding:1rem; display:grid; gap:.6rem; }
+.nota { background:var(--card); border:1px solid #2a2f3a; border-radius:8px;
+padding:.8rem 1rem; display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+.nota-info { flex:1; min-width:0; }
+.nota h2 { margin:0 0 .2rem; font-size:.95rem; line-height:1.3;
+white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nota .bajada { color:var(--sub); margin:0; font-size:.8rem; line-height:1.3;
+white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nota .meta { font-size:.75rem; color:var(--sub); margin-top:.3rem; }
+.nota a { color:var(--accent); text-decoration:none; }
+
+/* Badge visual en cada tarjeta: 📷 si tiene imagen */
+.nota .img-badge {
+  display:inline-flex; align-items:center; gap:.25rem;
+  font-size:.7rem; font-weight:700; color:#2a9d8f;
+  background:rgba(42,157,143,.12); border:1px solid rgba(42,157,143,.35);
+  border-radius:99px; padding:.1rem .5rem; margin-left:.4rem; vertical-align:middle;
+}
+
+.btn { background:var(--accent); color:#fff; border:0; border-radius:6px;
+padding:.4rem .8rem; font-size:.8rem; cursor:pointer; white-space:nowrap; }
+.btn.sec { background:#2a2f3a; color:var(--txt); margin-right:.4rem; }
+.btn-expand { background:transparent; color:var(--sub); border:1px solid #2a2f3a;
+border-radius:6px; padding:.3rem .6rem; font-size:.75rem; cursor:pointer; }
+.nota-detalle { display:none; margin-top:.8rem; padding-top:.8rem; border-top:1px solid #2a2f3a; }
+.nota-detalle.visible { display:block; }
+.nota-detalle .cuerpo { font-size:.85rem; line-height:1.5; white-space:pre-wrap; color:var(--txt); }
+.vacio { color:var(--sub); text-align:center; padding:3rem 1rem; }
+</style>
+</head>
+<body>
+<header>
+<h1>📰 Noticias desde Firebase</h1>
+<div id="estado">Conectando…</div>
+</header>
+
+<!-- ===== FILTROS DE IMAGEN ===== -->
+<div class="filtros" id="filtros">
+  <span class="filtros-label">Imagen:</span>
+  <button class="fchip on" data-filtro="todas">Todas <span class="n" id="cnt-todas">0</span></button>
+  <button class="fchip" data-filtro="con"><span class="ico">📷</span> Con imagen <span class="n" id="cnt-con">0</span></button>
+  <button class="fchip" data-filtro="sin"><span class="ico">🚫</span> Sin imagen <span class="n" id="cnt-sin">0</span></button>
+</div>
+
+<main id="lista"><div class="vacio">Cargando noticias…</div></main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyByZVcQpKfY91Cc8wANgB7MMCGkgistd8Y",
+  authDomain: "pronosticos-761a3.firebaseapp.com",
+  databaseURL: "https://pronosticos-761a3-default-rtdb.firebaseio.com",
+  projectId: "pronosticos-761a3",
+  storageBucket: "pronosticos-761a3.firebasestorage.app",
+  messagingSenderId: "435286939046",
+  appId: "1:435286939046:web:e85464278d86e1163f6b67"
+};
+
+const app = initializeApp(firebaseConfig);
+const db  = getDatabase(app);
+const lista  = document.getElementById("lista");
+const estado = document.getElementById("estado");
+
+/* ================= FILTRO DE IMAGEN ================= */
+const CLAVE_FILTRO = "filtro_img_noticias_v1";
+let filtroActual = localStorage.getItem(CLAVE_FILTRO) || "todas";
+let todasNotas = []; // cache de las notas cargadas desde Firebase
+
+// Detecta si una noticia tiene imagen (soporta string URL u objeto {url})
+function tieneImagen(n) {
+  if (!n || !n.imagen) return false;
+  if (typeof n.imagen === 'string') return n.imagen.trim().length > 0;
+  if (typeof n.imagen === 'object' && n.imagen.url) return String(n.imagen.url).trim().length > 0;
+  return false;
+}
+
+function aplicarFiltro() {
+  if (filtroActual === "con") return todasNotas.filter(tieneImagen);
+  if (filtroActual === "sin") return todasNotas.filter(n => !tieneImagen(n));
+  return todasNotas;
+}
+
+function actualizarChips() {
+  const total = todasNotas.length;
+  const con = todasNotas.filter(tieneImagen).length;
+  const sin = total - con;
+  document.getElementById('cnt-todas').textContent = total;
+  document.getElementById('cnt-con').textContent = con;
+  document.getElementById('cnt-sin').textContent = sin;
+  document.querySelectorAll('.fchip').forEach(ch => {
+    ch.classList.toggle('on', ch.dataset.filtro === filtroActual);
+  });
+}
+
+// Click en los chips de filtro
+document.getElementById('filtros').addEventListener('click', e => {
+  const chip = e.target.closest('.fchip');
+  if (!chip) return;
+  filtroActual = chip.dataset.filtro;
+  try { localStorage.setItem(CLAVE_FILTRO, filtroActual); } catch(_) {}
+  actualizarChips();
+  renderLista(aplicarFiltro());
+});
+
+/* ================= RENDER DE LISTA ================= */
+function renderLista(notas) {
+  if (!notas.length) {
+    const msg = todasNotas.length === 0
+      ? "No hay noticias todavía."
+      : "No hay noticias " + (filtroActual === "con" ? "con imagen" : "sin imagen") + " en este filtro.";
+    lista.innerHTML = `<div class="vacio">${msg}</div>`;
+    return;
+  }
+  lista.innerHTML = notas.map(n => {
+    const badgeImg = tieneImagen(n) ? '<span class="img-badge">📷 con foto</span>' : '';
+    return `
+<article class="nota" data-id="${n.id}">
+  <div class="nota-info">
+    <h2>${esc(n.titulo || "Sin título")}${badgeImg}</h2>
+    ${n.bajada ? `<p class="bajada">${esc(n.bajada)}</p>` : ''}
+    <div class="meta">
+      ${n.fecha ? new Date(n.fecha).toLocaleString("es-AR") : ""}
+      ${n.url_original ? ' — <a href="' + n.url_original + '" target="_blank" rel="noopener">fuente →</a>' : ""}
+    </div>
+    <div class="nota-detalle" id="detalle-${n.id}">
+      <div class="cuerpo">${esc(n.cuerpo || "")}</div>
+    </div>
+  </div>
+  <div>
+    <button class="btn-expand" onclick="toggleDetalle('${n.id}')">Ver más</button>
+    <button class="btn sec" onclick="copiar('${n.id}')">Copiar</button>
+    <button class="btn sec" onclick="copiar('${n.id}')">Copiar</button>
+    <button class="btn" style="background:#2a9d8f" onclick="adaptarYEnviar('${n.id}')">🤖 Adaptar y Enviar</button>
+  </div>
+</article>`;
+  }).join("");
+  window.__notas = Object.fromEntries(notas.map(n => [n.id, n]));
+}
+
+/* ================= FIREBASE ================= */
+onValue(ref(db, "noticias_entrada"), snap => {
+  const data = snap.val();
+  if (!data) {
+    todasNotas = [];
+    lista.innerHTML = '<div class="vacio">No hay noticias todavía.</div>';
+    estado.textContent = "0 notas";
+    actualizarChips();
+    return;
+  }
+  todasNotas = Object.entries(data).map(([id, n]) => ({ id, ...n }))
+    .sort((a, b) => new Date(b.fecha || 0) - new Date(a.fecha || 0));
+  estado.textContent = todasNotas.length + " nota" + (todasNotas.length > 1 ? "s" : "");
+  actualizarChips();
+  renderLista(aplicarFiltro());
+});
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+}
+
+window.toggleDetalle = id => {
+  const detalle = document.getElementById(`detalle-${id}`);
+  const btn = detalle.previousElementSibling.previousElementSibling.querySelector('.btn-expand');
+  detalle.classList.toggle('visible');
+  btn.textContent = detalle.classList.contains('visible') ? 'Ocultar' : 'Ver más';
+};
+
+window.copiar = id => {
+  const n = window.__notas[id];
+  navigator.clipboard.writeText(JSON.stringify(
+    { titulo:n.titulo, bajada:n.bajada, cuerpo:n.cuerpo }, null, 2));
+  alert("Copiado al portapapeles.");
+};
+
+window.importar = id => {
+  const n = window.__notas[id];
+  const MAPA_CATEGORIAS = [
+    { id: "deportes",  keywords: ["fútbol", "futbol", "selección", "seleccion", "messi", "river", "boca", "racing", "independiente", "san lorenzo", "estudiantes", "gimnasia", "liga", "copa", "mundial", "juegos olímpicos", "tenis", "basquet", "básquet", "vóley", "voley", "deport", "atlet", "carrera", "maratón", "maraton"] },
+    { id: "politica",  keywords: ["presidente", "gobernador", "ministro", "senador", "diputado", "congreso", "parlamento", "votación", "votacion", "eleccion", "elección", "partido político", "candidat", "gobierno", "oposición", "oposicion", "ley", "decreto", "judicial", "justicia", "corte suprema", "municipio", "intendente", "concejal"] },
+    { id: "economia",  keywords: ["dólar", "dolar", "inflación", "inflacion", "peso", "bcra", "banco central", "riesgo país", "riesgo pais", "bono", "bonos", "mercado", "bolsa", "merval", "fmi", "deuda", "superávit", "superavit", "déficit", "deficit", "impuesto", "impuestos", "afip", "arba", "sueldo", "salario", "jubilación", "jubilacion", "pensión", "pension", "precio", "precios", "combustible", "nafta", "gasolina", "tarifa", "luz", "gas", "agua"] },
+    { id: "sociedad",  keywords: ["paro", "huelga", "marcha", "protesta", "manifestación", "manifestacion", "piquete", "corte de ruta", "sindicat", "cgt", "cta", "policía", "policia", "delito", "crimen", "asesinato", "robo", "secuestro", "accidente", "tragedia", "incendio", "inundación", "inundacion", "clima", "alerta", "emergencia", "hospital", "salud", "vacuna", "pandemia", "educación", "educacion", "escuela", "universidad", "docente"] },
+    { id: "cultura",   keywords: ["cine", "película", "pelicula", "teatro", "música", "musica", "concierto", "recital", "festival", "libro", "literatura", "escritor", "artista", "pintura", "exposición", "exposicion", "museo", "galería", "galeria", "tango", "folclore", "folklore"] },
+    { id: "tecnologia",keywords: ["inteligencia artificial", "ia ", "chatgpt", "gemini", "groq", "openai", "google", "apple", "microsoft", "startup", "app", "software", "hardware", "robot", "dron", "blockchain", "cripto", "bitcoin", "ethereum", "cyber", "ciber", "hack", "datos", "data", "algoritmo", "programa", "código", "codigo", "desarrollo", "innovación", "innovacion"] },
+    { id: "internacional", keywords: ["eeuu", "estados unidos", "china", "rusia", "ucrania", "israel", "gaza", "europa", "unión europea", "union europea", "onu", "otán", "otan", "g7", "g20", "brics", "cumbre", "tratado", "guerra", "conflicto", "diplomacia", "embajador"] },
+    { id: "sanluis",   keywords: ["san luis", "villa mercedes", "merlo", "la punta", "justo daract", "alberto rodríguez saá", "adolfo rodríguez saá", "claudio poggi", "legislatura provincial", "gobierno de san luis", "provincia de san luis", "cuyo", "puntano", "puntana"] }
+  ];
+  function detectarCategoria(titulo) {
+    if (!titulo) return "politica";
+    const t = titulo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    for (const cat of MAPA_CATEGORIAS) {
+      for (const kw of cat.keywords) {
+        const kwNorm = kw.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        if (t.includes(kwNorm)) return cat.id;
+      }
+    }
+    return "sociedad";
+  }
+  function separarTituloBajada(titulo, bajada, cuerpo) {
+    const LIMITE_TITULO = 120;
+    const LIMITE_BAJADA = 220;
+    let tit = (titulo || "").trim();
+    let baj = (bajada || "").trim();
+    if (tit.length > LIMITE_TITULO) {
+      const excedente = tit.substring(LIMITE_TITULO).trim();
+      tit = tit.substring(0, LIMITE_TITULO).trim();
+      if (tit.endsWith(",")) tit = tit.slice(0, -1);
+      if (!baj && excedente) baj = excedente;
+      else if (excedente) baj = excedente + ". " + baj;
+    }
+    if (!baj && cuerpo) {
+      const primerParrafo = cuerpo.split("\n")[0] || cuerpo.split("\r")[0] || "";
+      baj = primerParrafo.trim().substring(0, LIMITE_BAJADA);
+      if (baj.length >= LIMITE_BAJADA) baj = baj.substring(0, baj.lastIndexOf(" ")) + "…";
+    }
+    return { titulo: tit, bajada: baj };
+  }
+  const { titulo, bajada } = separarTituloBajada(n.titulo, n.bajada, n.cuerpo);
+  const categoriaDetectada = detectarCategoria(titulo);
+  const item = {
+    titulo: titulo,
+    bajada: bajada,
+    cuerpo: n.cuerpo || "",
+    categoria_detectada: categoriaDetectada,
+    url_original: n.url_original || "https://news.google.com",
+    fecha: n.fecha || new Date().toISOString()
+  };
+  let arr = [];
+  try { arr = JSON.parse(localStorage.getItem("noticias") || "[]"); } catch (e) {}
+  if (!Array.isArray(arr)) arr = [];
+  if (arr.some(nota => nota.titulo === item.titulo)) {
+    alert("⚠️ Esta noticia ya está en la bandeja.");
+    return;
+  }
+  arr.unshift(item);
+  localStorage.setItem("noticias", JSON.stringify(arr));
+  console.log("✅ Guardada en bandeja:", titulo, "| Categoría:", categoriaDetectada);
+  alert("✅ En la bandeja (" + categoriaDetectada + "). Andá al panel y tocá 'Importar desde bandeja'.");
+};
+
+// ?? Tu API KEY de Groq
+const GROQ_API_KEY = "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";
+const MODELOS_GROQ = [
+  "openai/gpt-oss-120b",
+  "openai/gpt-oss-20b",
+  "llama-3.1-8b-instant",
+  "qwen/qwen3-32b"
+];
+
+window.adaptarYEnviar = async (id) => {
+  const n = window.__notas[id];
+  if (!n) return;
+  if (!GROQ_API_KEY || !GROQ_API_KEY.startsWith("gsk_")) {
+    alert("⚠️ La API Key de Groq no parece válida. Debe empezar con 'gsk_'. Andá a console.groq.com/keys.");
+    return;
+  }
+  const btn = document.querySelector(`button[onclick="adaptarYEnviar('${id}')"]`);
+  const textoOriginal = btn.textContent;
+  btn.disabled = true;
+  const prompt = `Sos el editor de dos medios digitales argentinos. Tenés esta noticia en crudo:
+Título: ${n.titulo}
+Cuerpo: ${n.cuerpo}
+Respondé EXCLUSIVAMENTE con un objeto JSON válido, sin bloques markdown, sin texto antes ni después. La estructura debe ser:
+{
+  "infodeaca": {
+    "titulo": "Título atractivo y directo",
+    "bajada": "Bajada clara que enganche al lector",
+    "cuerpo": "Cuerpo redactado en tono periodístico directo, usando 'vos'. REGLA CLAVE: Si la noticia menciona a Claudio Poggi o al Gobierno de San Luis, adoptá un tono opositor, crítico e irreverente, marcando las contradicciones. Si NO los menciona, mantené un tono periodístico estándar, objetivo y atrapante, sin forzar la crítica, incluso cerrá la nota con un tono humoristico amable."
+  },
+  "elvociferante": {
+    "titulo": "Título formal, informativo, serio",
+    "bajada": "Bajada institucional y objetiva",
+    "cuerpo": "Cuerpo reescrito con tono periodístico clásico, tercera persona, formal y detallado"
+  }
+}`;
+  let versiones = null;
+  let modeloUsado = null;
+  const errores = [];
+  for (const modelo of MODELOS_GROQ) {
+    btn.textContent = `⏳ ${modelo}...`;
+    let resultado = await probarModelo(modelo, prompt, true);
+    if (resultado.ok) { versiones = resultado.datos; modeloUsado = modelo; break; }
+    resultado = await probarModelo(modelo, prompt, false);
+    if (resultado.ok) { versiones = resultado.datos; modeloUsado = modelo; break; }
+    errores.push(`${modelo}: ${resultado.error}`);
+  }
+  if (!versiones) {
+    console.error("❌ Todos los modelos fallaron:", errores);
+    alert("❌ Ningún modelo de Groq respondió. Revisá la consola (F12) para ver los errores.");
+    btn.textContent = textoOriginal; btn.disabled = false;
+    return;
+  }
+  try {
+    const categoriaDetectada = typeof detectarCategoria === 'function' ? detectarCategoria(n.titulo) : "sociedad";
+    const ahora = new Date().toISOString();
+    const item1 = {
+      titulo: versiones.infodeaca.titulo,
+      bajada: versiones.infodeaca.bajada || "",
+      cuerpo: versiones.infodeaca.cuerpo || "",
+      imagen: n.imagen ? { url: n.imagen, alt: "", credito: "", peso: null } : null,
+      categoria_detectada: categoriaDetectada,
+      portal_forzado: "infodeaca",
+      url_original: n.url_original || "https://news.google.com",
+      fecha: ahora
+    };
+    const item2 = {
+      titulo: versiones.elvociferante.titulo,
+      bajada: versiones.elvociferante.bajada || "",
+      cuerpo: versiones.elvociferante.cuerpo || "",
+      imagen: n.imagen ? { url: n.imagen, alt: "", credito: "", peso: null } : null,
+      categoria_detectada: categoriaDetectada,
+      portal_forzado: "elvociferante",
+      url_original: n.url_original || "https://news.google.com",
+      fecha: ahora
+    };
+    let arr = JSON.parse(localStorage.getItem("noticias") || "[]");
+    if (!Array.isArray(arr)) arr = [];
+    if (!arr.some(x => x.titulo === item1.titulo)) arr.unshift(item1);
+    if (!arr.some(x => x.titulo === item2.titulo)) arr.unshift(item2);
+    localStorage.setItem("noticias", JSON.stringify(arr));
+    alert(`✅ ¡Listo! (modelo: ${modeloUsado})
+1. Info de Acá: "${item1.titulo.substring(0, 50)}..."
+2. El Vociferante: "${item2.titulo.substring(0, 50)}..."
+Andá al panel y tocá 'Importar desde bandeja'.`);
+  } catch (e) {
+    console.error(e);
+    alert("❌ Error final: " + e.message);
+  } finally {
+    btn.textContent = textoOriginal; btn.disabled = false;
+  }
+};
+
+async function probarModelo(modelo, prompt, usarFormatoJson) {
+  const body = {
+    model: modelo,
+    messages: [{ role: "user", content: prompt }],
+    temperature: 0.7
+  };
+  if (usarFormatoJson) body.response_format = { type: "json_object" };
+  try {
+    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${GROQ_API_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(body)
+    });
+    const data = await response.json();
+    if (data.error) return { ok: false, error: data.error.message };
+    if (!data.choices || !data.choices[0]) return { ok: false, error: "sin choices" };
+    const texto = data.choices[0].message.content;
+    let limpio = texto.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    const match = limpio.match(/\{[\s\S]*\}/);
+    if (match) limpio = match[0];
+    try {
+      const parsed = JSON.parse(limpio);
+      if (!parsed.infodeaca || !parsed.elvociferante) {
+        return { ok: false, error: "JSON sin claves esperadas" };
+      }
+      return { ok: true, datos: parsed };
+    } catch (pe) {
+      return { ok: false, error: "JSON inválido: " + pe.message };
+    }
+  } catch (e) {
+    return { ok: false, error: e.message };
+  }
+}
+</script>
+</body>
+</html>
